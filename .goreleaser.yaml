@@ -1,0 +1,81 @@
+version: 2
+
+project_name: portless
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./... -count=1
+
+builds:
+  - id: portless
+    main: ./cmd/portless/
+    binary: portless
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X github.com/acmacalister/portless/internal/cli.Version={{.Version}}
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE*
+      - README.md
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+
+brews:
+  - repository:
+      owner: acmacalister
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    homepage: "https://github.com/acmacalister/portless"
+    description: "Replace port numbers with stable, named .localhost URLs for local development."
+    license: "MIT"
+    test: |
+      system "#{bin}/portless", "--version"
+
+nfpms:
+  - id: packages
+    package_name: portless
+    vendor: acmacalister
+    homepage: "https://github.com/acmacalister/portless"
+    maintainer: "Austin Cherry <austin@cherry.me>"
+    description: "Replace port numbers with stable, named .localhost URLs for local development."
+    license: "MIT"
+    formats:
+      - deb
+      - archlinux
+    bindir: /usr/local/bin
+
+aurs:
+  - name: portless-bin
+    homepage: "https://github.com/acmacalister/portless"
+    description: "Replace port numbers with stable, named .localhost URLs for local development."
+    maintainers:
+      - "Austin Cherry <austin@cherry.me>"
+    license: "MIT"
+    git_url: "ssh://aur@aur.archlinux.org/portless-bin.git"
+    private_key: "{{ .Env.AUR_SSH_KEY }}"
+    package: |-
+      install -Dm755 "./portless" "${pkgdir}/usr/bin/portless"
