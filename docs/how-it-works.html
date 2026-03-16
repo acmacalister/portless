@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How It Works - portless</title>
+  <meta name="description" content="Architecture and internals of the portless reverse proxy.">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="logo">portless</a>
+      </div>
+      <div class="header-right">
+        <a href="https://github.com/acmacalister/portless" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <button class="mobile-nav-toggle" onclick="toggleMobileNav()">
+    <span>How It Works</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <div id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+    <nav>
+      <a href="index.html">Getting Started</a>
+      <a href="commands.html">Commands</a>
+      <a href="https.html">HTTPS</a>
+      <a href="configuration.html">Configuration</a>
+      <a class="active" href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <a href="index.html">Getting Started</a>
+        <a href="commands.html">Commands</a>
+        <a href="https.html">HTTPS</a>
+        <a href="configuration.html">Configuration</a>
+        <a class="active" href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h1>How It Works</h1>
+
+      <p>Portless is a single static binary that runs a reverse proxy on your machine. Here's how the pieces fit together.</p>
+
+      <h2>Architecture</h2>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">Browser</span></span>
+<span class="line">  <span class="tok-punct">|</span></span>
+<span class="line">  <span class="tok-punct">|</span> <span class="tok-comment">GET https://myapp.localhost</span></span>
+<span class="line">  <span class="tok-punct">v</span></span>
+<span class="line"><span class="tok-cmd">Proxy</span> <span class="tok-punct">(</span>port <span class="tok-num">1355</span><span class="tok-punct">)</span></span>
+<span class="line">  <span class="tok-punct">|</span></span>
+<span class="line">  <span class="tok-punct">|</span> <span class="tok-comment">Host: myapp.localhost -&gt; routes.json -&gt; port 4237</span></span>
+<span class="line">  <span class="tok-punct">v</span></span>
+<span class="line"><span class="tok-cmd">App</span> <span class="tok-punct">(</span>port <span class="tok-num">4237</span><span class="tok-punct">)</span></span></code></pre>
+      </div>
+
+      <h2>Reverse proxy</h2>
+
+      <p>The proxy listens on a single port (default <code>1355</code>) and inspects the <code>Host</code> header of each incoming HTTP request. It looks up the hostname in the route table and forwards the request to the corresponding <code>127.0.0.1:&lt;port&gt;</code>.</p>
+
+      <p>The proxy sets standard forwarding headers on every request:</p>
+
+      <ul>
+        <li><code>X-Forwarded-For</code> &mdash; client IP address</li>
+        <li><code>X-Forwarded-Proto</code> &mdash; <code>http</code> or <code>https</code></li>
+        <li><code>X-Forwarded-Host</code> &mdash; original host header</li>
+        <li><code>X-Forwarded-Port</code> &mdash; proxy listen port</li>
+        <li><code>X-Portless: 1</code> &mdash; marker header for proxy detection</li>
+      </ul>
+
+      <h2>Route table</h2>
+
+      <p>Routes are stored in a JSON file (<code>routes.json</code>) in the state directory. Each route maps a <code>.localhost</code> hostname to a <code>127.0.0.1</code> port, along with the PID of the owning process.</p>
+
+      <p>The route table uses directory-based file locking with stale lock detection (locks older than 5 seconds are broken). When routes are loaded, dead processes (PIDs that no longer exist) are automatically pruned.</p>
+
+      <h2>Port assignment</h2>
+
+      <p>When you run an app through portless, it finds a free port in the range <code>4000&ndash;4999</code>. The search starts at a random offset to minimize collisions between concurrent projects. If the random range is exhausted, it falls back to sequential scanning.</p>
+
+      <p>The assigned port is passed to your app via the <code>PORT</code> environment variable. For frameworks that ignore <code>PORT</code>, portless injects <code>--port</code> flags directly into the command arguments.</p>
+
+      <h2>WebSocket support</h2>
+
+      <p>The proxy detects WebSocket upgrade requests (<code>Connection: Upgrade</code>) and establishes a bidirectional tunnel between the browser and your app. This means hot module replacement (HMR) in Vite, Next.js, and other frameworks works transparently through the proxy.</p>
+
+      <h2>Loop detection</h2>
+
+      <p>To prevent infinite proxy loops (e.g. if an app accidentally proxies back to portless), the proxy tracks hops via the <code>X-Portless-Hops</code> header. If the hop count exceeds 5, the proxy returns a styled <code>508 Loop Detected</code> error page.</p>
+
+      <h2>TLS / HTTPS</h2>
+
+      <p>When HTTPS is enabled, the proxy uses a peek listener that inspects the first byte of each connection:</p>
+
+      <ul>
+        <li>If the first byte is <code>0x16</code> (TLS ClientHello), the connection is handled as TLS</li>
+        <li>Otherwise, it's handled as plain HTTP</li>
+      </ul>
+
+      <p>This allows the same port to accept both HTTP and HTTPS connections.</p>
+
+      <p>TLS certificates are generated on demand using SNI (Server Name Indication). When a TLS handshake arrives for <code>myapp.localhost</code>, the proxy generates a certificate for that hostname signed by the local CA. Certificates are cached for subsequent connections.</p>
+
+      <h2>Process management</h2>
+
+      <p>Child processes are started in their own process group (<code>setsid</code>) so that signals can be forwarded cleanly. When portless receives SIGINT or SIGTERM, it forwards the signal to the child process and waits for it to exit. Exit codes are preserved (128 + signal number for signal deaths).</p>
+
+      <p>The proxy daemon itself runs in the background via <code>setsid</code>, with stdout/stderr redirected to <code>proxy.log</code> in the state directory.</p>
+
+      <h2>Error pages</h2>
+
+      <p>Portless serves styled HTML error pages with dark mode support:</p>
+
+      <ul>
+        <li><strong>404</strong> &mdash; Unknown hostname, with a list of active routes</li>
+        <li><strong>502</strong> &mdash; Bad Gateway, when the target app is not responding</li>
+        <li><strong>508</strong> &mdash; Loop Detected, when hop count exceeds the limit</li>
+      </ul>
+
+      <h2>Project name inference</h2>
+
+      <p>When using <code>portless run</code>, the project name is inferred from:</p>
+
+      <ol>
+        <li><code>package.json</code> <code>name</code> field (stripping <code>@scope/</code> prefixes)</li>
+        <li>Git repository root directory name</li>
+        <li>Current working directory name</li>
+      </ol>
+
+      <p>Names are sanitized into valid DNS labels: lowercased, invalid characters replaced with hyphens, consecutive hyphens collapsed, and truncated to 63 characters (with a hash suffix to preserve uniqueness).</p>
+
+      <h2>Git worktree detection</h2>
+
+      <p>In <code>portless run</code> mode, if the working directory is inside a git worktree on a non-default branch (not <code>main</code> or <code>master</code>), the branch name is prepended as a subdomain. This gives each worktree a unique URL automatically, so you can run the same project in multiple worktrees without conflicts.</p>
+    </main>
+  </div>
+</body>
+</html>

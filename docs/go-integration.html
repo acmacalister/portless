@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go Integration - portless</title>
+  <meta name="description" content="Middleware and helpers for using portless with Go web frameworks like net/http, chi, and fiber.">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="logo">portless</a>
+      </div>
+      <div class="header-right">
+        <a href="https://github.com/acmacalister/portless" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <button class="mobile-nav-toggle" onclick="toggleMobileNav()">
+    <span>Go Integration</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <div id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+    <nav>
+      <a href="index.html">Getting Started</a>
+      <a href="commands.html">Commands</a>
+      <a href="https.html">HTTPS</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a class="active" href="go-integration.html">Go Integration</a>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <a href="index.html">Getting Started</a>
+        <a href="commands.html">Commands</a>
+        <a href="https.html">HTTPS</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="how-it-works.html">How It Works</a>
+        <a class="active" href="go-integration.html">Go Integration</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h1>Go Integration</h1>
+
+      <p>Portless works with any Go server out of the box &mdash; just read the <code>PORT</code> environment variable. This page covers task runner recipes and optional middleware that makes the integration even smoother.</p>
+
+      <h2>Task runners</h2>
+
+      <h3>Makefile</h3>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-key">.PHONY</span><span class="tok-punct">:</span> dev</span>
+<span class="line"><span class="tok-key">dev</span><span class="tok-punct">:</span></span>
+<span class="line">	<span class="tok-cmd">portless</span> <span class="tok-arg">myapp go run ./cmd/server</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-key">.PHONY</span><span class="tok-punct">:</span> dev-https</span>
+<span class="line"><span class="tok-key">dev-https</span><span class="tok-punct">:</span></span>
+<span class="line">	<span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --https</span></span>
+<span class="line">	<span class="tok-cmd">portless</span> <span class="tok-arg">myapp go run ./cmd/server</span></span></code></pre>
+      </div>
+
+      <h3>Taskfile (task)</h3>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-key">version</span><span class="tok-punct">:</span> <span class="tok-str">'3'</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-key">tasks</span><span class="tok-punct">:</span></span>
+<span class="line">  <span class="tok-key">dev</span><span class="tok-punct">:</span></span>
+<span class="line">    <span class="tok-key">cmds</span><span class="tok-punct">:</span></span>
+<span class="line">      <span class="tok-punct">-</span> <span class="tok-str">portless myapp go run ./cmd/server</span></span>
+<span class="line">  <span class="tok-key">dev-https</span><span class="tok-punct">:</span></span>
+<span class="line">    <span class="tok-key">cmds</span><span class="tok-punct">:</span></span>
+<span class="line">      <span class="tok-punct">-</span> <span class="tok-str">portless proxy start --https</span></span>
+<span class="line">      <span class="tok-punct">-</span> <span class="tok-str">portless myapp go run ./cmd/server</span></span></code></pre>
+      </div>
+
+      <h3>Justfile (just)</h3>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-key">dev</span><span class="tok-punct">:</span></span>
+<span class="line">    <span class="tok-cmd">portless</span> <span class="tok-arg">myapp go run ./cmd/server</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-key">dev-https</span><span class="tok-punct">:</span></span>
+<span class="line">    <span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --https</span></span>
+<span class="line">    <span class="tok-cmd">portless</span> <span class="tok-arg">myapp go run ./cmd/server</span></span></code></pre>
+      </div>
+
+      <h2>Basic Go server</h2>
+
+      <p>The simplest integration &mdash; read <code>PORT</code> from the environment:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">package</span> <span class="tok-arg">main</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">import</span> <span class="tok-punct">(</span></span>
+<span class="line">    <span class="tok-str">"log"</span></span>
+<span class="line">    <span class="tok-str">"net/http"</span></span>
+<span class="line">    <span class="tok-str">"os"</span></span>
+<span class="line"><span class="tok-punct">)</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">func</span> <span class="tok-arg">main</span><span class="tok-punct">()</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-arg">port</span> <span class="tok-punct">:=</span> <span class="tok-arg">os.Getenv</span><span class="tok-punct">(</span><span class="tok-str">"PORT"</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-cmd">if</span> <span class="tok-arg">port</span> <span class="tok-punct">==</span> <span class="tok-str">""</span> <span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-arg">port</span> <span class="tok-punct">=</span> <span class="tok-str">"8080"</span></span>
+<span class="line">    <span class="tok-punct">}</span></span>
+<span class="line">    <span class="tok-arg">log.Printf</span><span class="tok-punct">(</span><span class="tok-str">"listening on :%s"</span><span class="tok-punct">,</span> <span class="tok-arg">port</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-arg">log.Fatal</span><span class="tok-punct">(</span><span class="tok-arg">http.ListenAndServe</span><span class="tok-punct">(</span><span class="tok-str">":"</span><span class="tok-punct">+</span><span class="tok-arg">port</span><span class="tok-punct">,</span> <span class="tok-arg">handler</span><span class="tok-punct">))</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <p>This is all you need. The sections below cover optional middleware for richer integration.</p>
+
+      <h2>Portless-aware middleware</h2>
+
+      <p>When your app runs behind the portless proxy, the proxy sets <code>X-Forwarded-*</code> headers and a <code>PORTLESS_URL</code> environment variable. The <code>portless</code> Go package extracts the real client info and makes the public URL available in request context.</p>
+
+      <h3>Install the package</h3>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">go</span> <span class="tok-arg">get</span> <span class="tok-str">github.com/acmacalister/portless/pkg/portless</span></span></code></pre>
+      </div>
+
+      <p>Zero dependencies beyond the standard library. Provides <code>Addr</code>, <code>URL</code>, <code>Enabled</code>, <code>Middleware</code>, and <code>FromContext</code>.</p>
+
+      <h2>net/http</h2>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">package</span> <span class="tok-arg">main</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">import</span> <span class="tok-punct">(</span></span>
+<span class="line">    <span class="tok-str">"fmt"</span></span>
+<span class="line">    <span class="tok-str">"log"</span></span>
+<span class="line">    <span class="tok-str">"net/http"</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-str">"github.com/acmacalister/portless/pkg/portless"</span></span>
+<span class="line"><span class="tok-punct">)</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">func</span> <span class="tok-arg">main</span><span class="tok-punct">()</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-arg">mux</span> <span class="tok-punct">:=</span> <span class="tok-arg">http.NewServeMux</span><span class="tok-punct">()</span></span>
+<span class="line">    <span class="tok-arg">mux.HandleFunc</span><span class="tok-punct">(</span><span class="tok-str">"/"</span><span class="tok-punct">,</span> <span class="tok-cmd">func</span><span class="tok-punct">(</span><span class="tok-arg">w</span> <span class="tok-arg">http.ResponseWriter</span><span class="tok-punct">,</span> <span class="tok-arg">r</span> <span class="tok-punct">*</span><span class="tok-arg">http.Request</span><span class="tok-punct">)</span> <span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-arg">info</span><span class="tok-punct">,</span> <span class="tok-arg">ok</span> <span class="tok-punct">:=</span> <span class="tok-arg">portless.FromContext</span><span class="tok-punct">(</span><span class="tok-arg">r.Context</span><span class="tok-punct">())</span></span>
+<span class="line">        <span class="tok-cmd">if</span> <span class="tok-arg">ok</span> <span class="tok-punct">&amp;&amp;</span> <span class="tok-arg">info.BehindProxy</span> <span class="tok-punct">{</span></span>
+<span class="line">            <span class="tok-arg">fmt.Fprintf</span><span class="tok-punct">(</span><span class="tok-arg">w</span><span class="tok-punct">,</span> <span class="tok-str">"Served via %s\n"</span><span class="tok-punct">,</span> <span class="tok-arg">info.PublicURL</span><span class="tok-punct">)</span></span>
+<span class="line">        <span class="tok-punct">}</span> <span class="tok-cmd">else</span> <span class="tok-punct">{</span></span>
+<span class="line">            <span class="tok-arg">fmt.Fprintln</span><span class="tok-punct">(</span><span class="tok-arg">w</span><span class="tok-punct">,</span> <span class="tok-str">"Running directly"</span><span class="tok-punct">)</span></span>
+<span class="line">        <span class="tok-punct">}</span></span>
+<span class="line">    <span class="tok-punct">})</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-arg">addr</span> <span class="tok-punct">:=</span> <span class="tok-arg">portless.Addr</span><span class="tok-punct">(</span><span class="tok-str">":8080"</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-arg">log.Printf</span><span class="tok-punct">(</span><span class="tok-str">"listening on %s (public: %s)"</span><span class="tok-punct">,</span> <span class="tok-arg">addr</span><span class="tok-punct">,</span> <span class="tok-arg">portless.URL</span><span class="tok-punct">(</span><span class="tok-arg">addr</span><span class="tok-punct">))</span></span>
+<span class="line">    <span class="tok-arg">log.Fatal</span><span class="tok-punct">(</span><span class="tok-arg">http.ListenAndServe</span><span class="tok-punct">(</span><span class="tok-arg">addr</span><span class="tok-punct">,</span> <span class="tok-arg">portless.Middleware</span><span class="tok-punct">(</span><span class="tok-arg">mux</span><span class="tok-punct">)))</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <h2>chi</h2>
+
+      <p>The middleware is a standard <code>func(http.Handler) http.Handler</code>, so it plugs directly into chi:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">package</span> <span class="tok-arg">main</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">import</span> <span class="tok-punct">(</span></span>
+<span class="line">    <span class="tok-str">"fmt"</span></span>
+<span class="line">    <span class="tok-str">"log"</span></span>
+<span class="line">    <span class="tok-str">"net/http"</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-str">"github.com/go-chi/chi/v5"</span></span>
+<span class="line">    <span class="tok-str">"github.com/go-chi/chi/v5/middleware"</span></span>
+<span class="line">    <span class="tok-str">"github.com/acmacalister/portless/pkg/portless"</span></span>
+<span class="line"><span class="tok-punct">)</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">func</span> <span class="tok-arg">main</span><span class="tok-punct">()</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-arg">r</span> <span class="tok-punct">:=</span> <span class="tok-arg">chi.NewRouter</span><span class="tok-punct">()</span></span>
+<span class="line">    <span class="tok-arg">r.Use</span><span class="tok-punct">(</span><span class="tok-arg">middleware.Logger</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-arg">r.Use</span><span class="tok-punct">(</span><span class="tok-arg">portless.Middleware</span><span class="tok-punct">)</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-arg">r.Get</span><span class="tok-punct">(</span><span class="tok-str">"/"</span><span class="tok-punct">,</span> <span class="tok-cmd">func</span><span class="tok-punct">(</span><span class="tok-arg">w</span> <span class="tok-arg">http.ResponseWriter</span><span class="tok-punct">,</span> <span class="tok-arg">r</span> <span class="tok-punct">*</span><span class="tok-arg">http.Request</span><span class="tok-punct">)</span> <span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-arg">info</span><span class="tok-punct">,</span> <span class="tok-arg">_</span> <span class="tok-punct">:=</span> <span class="tok-arg">portless.FromContext</span><span class="tok-punct">(</span><span class="tok-arg">r.Context</span><span class="tok-punct">())</span></span>
+<span class="line">        <span class="tok-arg">fmt.Fprintf</span><span class="tok-punct">(</span><span class="tok-arg">w</span><span class="tok-punct">,</span> <span class="tok-str">"Public URL: %s\n"</span><span class="tok-punct">,</span> <span class="tok-arg">info.PublicURL</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-punct">})</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-arg">addr</span> <span class="tok-punct">:=</span> <span class="tok-arg">portless.Addr</span><span class="tok-punct">(</span><span class="tok-str">":3000"</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-arg">log.Printf</span><span class="tok-punct">(</span><span class="tok-str">"listening on %s"</span><span class="tok-punct">,</span> <span class="tok-arg">addr</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-arg">log.Fatal</span><span class="tok-punct">(</span><span class="tok-arg">http.ListenAndServe</span><span class="tok-punct">(</span><span class="tok-arg">addr</span><span class="tok-punct">,</span> <span class="tok-arg">r</span><span class="tok-punct">))</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <h2>Fiber</h2>
+
+      <p>Fiber uses its own handler signature, so the middleware needs a thin adapter:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">package</span> <span class="tok-arg">portless</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">import</span> <span class="tok-punct">(</span></span>
+<span class="line">    <span class="tok-str">"os"</span></span>
+<span class="line">    <span class="tok-str">"strings"</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-str">"github.com/gofiber/fiber/v2"</span></span>
+<span class="line"><span class="tok-punct">)</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-comment">// FiberMiddleware extracts portless proxy headers into Fiber locals.</span></span>
+<span class="line"><span class="tok-comment">// Access via c.Locals("portless").(portless.Info)</span></span>
+<span class="line"><span class="tok-cmd">func</span> <span class="tok-arg">FiberMiddleware</span><span class="tok-punct">(</span><span class="tok-arg">c</span> <span class="tok-punct">*</span><span class="tok-arg">fiber.Ctx</span><span class="tok-punct">)</span> <span class="tok-cmd">error</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-arg">info</span> <span class="tok-punct">:=</span> <span class="tok-arg">Info</span><span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-arg">PublicURL</span><span class="tok-punct">:</span>    <span class="tok-arg">os.Getenv</span><span class="tok-punct">(</span><span class="tok-str">"PORTLESS_URL"</span><span class="tok-punct">),</span></span>
+<span class="line">        <span class="tok-arg">BehindProxy</span><span class="tok-punct">:</span> <span class="tok-arg">c.Get</span><span class="tok-punct">(</span><span class="tok-str">"X-Portless"</span><span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-str">"1"</span><span class="tok-punct">,</span></span>
+<span class="line">        <span class="tok-arg">Proto</span><span class="tok-punct">:</span>       <span class="tok-arg">c.Get</span><span class="tok-punct">(</span><span class="tok-str">"X-Forwarded-Proto"</span><span class="tok-punct">),</span></span>
+<span class="line">        <span class="tok-arg">Host</span><span class="tok-punct">:</span>        <span class="tok-arg">c.Get</span><span class="tok-punct">(</span><span class="tok-str">"X-Forwarded-Host"</span><span class="tok-punct">),</span></span>
+<span class="line">    <span class="tok-punct">}</span></span>
+<span class="line">    <span class="tok-cmd">if</span> <span class="tok-arg">xff</span> <span class="tok-punct">:=</span> <span class="tok-arg">c.Get</span><span class="tok-punct">(</span><span class="tok-str">"X-Forwarded-For"</span><span class="tok-punct">);</span> <span class="tok-arg">xff</span> <span class="tok-punct">!=</span> <span class="tok-str">""</span> <span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-arg">info.ClientIP</span> <span class="tok-punct">=</span> <span class="tok-arg">strings.TrimSpace</span><span class="tok-punct">(</span><span class="tok-arg">strings.Split</span><span class="tok-punct">(</span><span class="tok-arg">xff</span><span class="tok-punct">,</span> <span class="tok-str">","</span><span class="tok-punct">)[</span><span class="tok-num">0</span><span class="tok-punct">])</span></span>
+<span class="line">    <span class="tok-punct">}</span></span>
+<span class="line">    <span class="tok-arg">c.Locals</span><span class="tok-punct">(</span><span class="tok-str">"portless"</span><span class="tok-punct">,</span> <span class="tok-arg">info</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-cmd">return</span> <span class="tok-arg">c.Next</span><span class="tok-punct">()</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <p>Usage in a Fiber app:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">package</span> <span class="tok-arg">main</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">import</span> <span class="tok-punct">(</span></span>
+<span class="line">    <span class="tok-str">"fmt"</span></span>
+<span class="line">    <span class="tok-str">"log"</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-str">"github.com/gofiber/fiber/v2"</span></span>
+<span class="line">    <span class="tok-str">"github.com/acmacalister/portless/pkg/portless"</span></span>
+<span class="line"><span class="tok-punct">)</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">func</span> <span class="tok-arg">main</span><span class="tok-punct">()</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-arg">app</span> <span class="tok-punct">:=</span> <span class="tok-arg">fiber.New</span><span class="tok-punct">()</span></span>
+<span class="line">    <span class="tok-arg">app.Use</span><span class="tok-punct">(</span><span class="tok-arg">portless.FiberMiddleware</span><span class="tok-punct">)</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-arg">app.Get</span><span class="tok-punct">(</span><span class="tok-str">"/"</span><span class="tok-punct">,</span> <span class="tok-cmd">func</span><span class="tok-punct">(</span><span class="tok-arg">c</span> <span class="tok-punct">*</span><span class="tok-arg">fiber.Ctx</span><span class="tok-punct">)</span> <span class="tok-cmd">error</span> <span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-arg">info</span> <span class="tok-punct">:=</span> <span class="tok-arg">c.Locals</span><span class="tok-punct">(</span><span class="tok-str">"portless"</span><span class="tok-punct">).(</span><span class="tok-arg">portless.Info</span><span class="tok-punct">)</span></span>
+<span class="line">        <span class="tok-cmd">return</span> <span class="tok-arg">c.SendString</span><span class="tok-punct">(</span><span class="tok-arg">fmt.Sprintf</span><span class="tok-punct">(</span><span class="tok-str">"Public URL: %s"</span><span class="tok-punct">,</span> <span class="tok-arg">info.PublicURL</span><span class="tok-punct">))</span></span>
+<span class="line">    <span class="tok-punct">})</span></span>
+<span class="line"></span>
+<span class="line">    <span class="tok-arg">addr</span> <span class="tok-punct">:=</span> <span class="tok-arg">portless.Addr</span><span class="tok-punct">(</span><span class="tok-str">":3000"</span><span class="tok-punct">)</span></span>
+<span class="line">    <span class="tok-arg">log.Fatal</span><span class="tok-punct">(</span><span class="tok-arg">app.Listen</span><span class="tok-punct">(</span><span class="tok-arg">addr</span><span class="tok-punct">))</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <h2>Echo</h2>
+
+      <p>For Echo, use the standard middleware via <code>echo.WrapMiddleware</code>:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-arg">e</span> <span class="tok-punct">:=</span> <span class="tok-arg">echo.New</span><span class="tok-punct">()</span></span>
+<span class="line"><span class="tok-arg">e.Use</span><span class="tok-punct">(</span><span class="tok-arg">echo.WrapMiddleware</span><span class="tok-punct">(</span><span class="tok-arg">portless.Middleware</span><span class="tok-punct">))</span></span></code></pre>
+      </div>
+
+      <h2>Gin</h2>
+
+      <p>For Gin, wrap the standard middleware:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">func</span> <span class="tok-arg">GinPortless</span><span class="tok-punct">()</span> <span class="tok-arg">gin.HandlerFunc</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-cmd">return</span> <span class="tok-cmd">func</span><span class="tok-punct">(</span><span class="tok-arg">c</span> <span class="tok-punct">*</span><span class="tok-arg">gin.Context</span><span class="tok-punct">)</span> <span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-arg">info</span> <span class="tok-punct">:=</span> <span class="tok-arg">portless.Info</span><span class="tok-punct">{</span></span>
+<span class="line">            <span class="tok-arg">PublicURL</span><span class="tok-punct">:</span>    <span class="tok-arg">os.Getenv</span><span class="tok-punct">(</span><span class="tok-str">"PORTLESS_URL"</span><span class="tok-punct">),</span></span>
+<span class="line">            <span class="tok-arg">BehindProxy</span><span class="tok-punct">:</span> <span class="tok-arg">c.GetHeader</span><span class="tok-punct">(</span><span class="tok-str">"X-Portless"</span><span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-str">"1"</span><span class="tok-punct">,</span></span>
+<span class="line">            <span class="tok-arg">Proto</span><span class="tok-punct">:</span>       <span class="tok-arg">c.GetHeader</span><span class="tok-punct">(</span><span class="tok-str">"X-Forwarded-Proto"</span><span class="tok-punct">),</span></span>
+<span class="line">            <span class="tok-arg">Host</span><span class="tok-punct">:</span>        <span class="tok-arg">c.GetHeader</span><span class="tok-punct">(</span><span class="tok-str">"X-Forwarded-Host"</span><span class="tok-punct">),</span></span>
+<span class="line">            <span class="tok-arg">ClientIP</span><span class="tok-punct">:</span>    <span class="tok-arg">c.ClientIP</span><span class="tok-punct">(),</span></span>
+<span class="line">        <span class="tok-punct">}</span></span>
+<span class="line">        <span class="tok-arg">c.Set</span><span class="tok-punct">(</span><span class="tok-str">"portless"</span><span class="tok-punct">,</span> <span class="tok-arg">info</span><span class="tok-punct">)</span></span>
+<span class="line">        <span class="tok-arg">c.Next</span><span class="tok-punct">()</span></span>
+<span class="line">    <span class="tok-punct">}</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <h2>What the middleware gives you</h2>
+
+      <table>
+        <thead><tr><th>Field</th><th>Source</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>PublicURL</code></td><td><code>PORTLESS_URL</code> env var</td><td><code>https://myapp.localhost</code></td></tr>
+          <tr><td><code>ClientIP</code></td><td><code>X-Forwarded-For</code> header</td><td><code>127.0.0.1</code></td></tr>
+          <tr><td><code>Proto</code></td><td><code>X-Forwarded-Proto</code> header</td><td><code>https</code></td></tr>
+          <tr><td><code>Host</code></td><td><code>X-Forwarded-Host</code> header</td><td><code>myapp.localhost</code></td></tr>
+          <tr><td><code>BehindProxy</code></td><td><code>X-Portless</code> header</td><td><code>true</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Generating correct URLs</h2>
+
+      <p>The most common use for the middleware is generating correct absolute URLs in responses (API responses, redirects, OAuth callbacks, etc.):</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">func</span> <span class="tok-arg">callbackURL</span><span class="tok-punct">(</span><span class="tok-arg">r</span> <span class="tok-punct">*</span><span class="tok-arg">http.Request</span><span class="tok-punct">)</span> <span class="tok-cmd">string</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-arg">info</span><span class="tok-punct">,</span> <span class="tok-arg">ok</span> <span class="tok-punct">:=</span> <span class="tok-arg">portless.FromContext</span><span class="tok-punct">(</span><span class="tok-arg">r.Context</span><span class="tok-punct">())</span></span>
+<span class="line">    <span class="tok-cmd">if</span> <span class="tok-arg">ok</span> <span class="tok-punct">&amp;&amp;</span> <span class="tok-arg">info.BehindProxy</span> <span class="tok-punct">{</span></span>
+<span class="line">        <span class="tok-cmd">return</span> <span class="tok-arg">info.PublicURL</span> <span class="tok-punct">+</span> <span class="tok-str">"/auth/callback"</span></span>
+<span class="line">    <span class="tok-punct">}</span></span>
+<span class="line">    <span class="tok-cmd">return</span> <span class="tok-str">"http://localhost:8080/auth/callback"</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <p>Without the middleware, your app would generate URLs like <code>http://127.0.0.1:4237/auth/callback</code> (the internal port), which won't work from the browser since it accesses your app via <code>myapp.localhost</code>.</p>
+    </main>
+  </div>
+</body>
+</html>

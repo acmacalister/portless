@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration - portless</title>
+  <meta name="description" content="Environment variables and configuration options for portless.">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="logo">portless</a>
+      </div>
+      <div class="header-right">
+        <a href="https://github.com/acmacalister/portless" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <button class="mobile-nav-toggle" onclick="toggleMobileNav()">
+    <span>Configuration</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <div id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+    <nav>
+      <a href="index.html">Getting Started</a>
+      <a href="commands.html">Commands</a>
+      <a href="https.html">HTTPS</a>
+      <a class="active" href="configuration.html">Configuration</a>
+      <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <a href="index.html">Getting Started</a>
+        <a href="commands.html">Commands</a>
+        <a href="https.html">HTTPS</a>
+        <a class="active" href="configuration.html">Configuration</a>
+        <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h1>Configuration</h1>
+
+      <p>Portless is configured entirely through environment variables and CLI flags. There are no config files.</p>
+
+      <h2>Environment variables</h2>
+
+      <table>
+        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>PORTLESS_PORT</code></td><td>Override the default proxy port (default: <code>1355</code>)</td></tr>
+          <tr><td><code>PORTLESS_APP_PORT</code></td><td>Use a fixed port for the app instead of auto-assigned</td></tr>
+          <tr><td><code>PORTLESS_HTTPS</code></td><td>Set to <code>1</code> or <code>true</code> to always enable HTTPS</td></tr>
+          <tr><td><code>PORTLESS_SYNC_HOSTS</code></td><td>Set to <code>1</code> to auto-sync routes to <code>/etc/hosts</code></td></tr>
+          <tr><td><code>PORTLESS_STATE_DIR</code></td><td>Override the state directory path</td></tr>
+          <tr><td><code>PORTLESS=0</code> or <code>PORTLESS=skip</code></td><td>Run command directly without the proxy (passthrough mode)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Variables set on child processes</h2>
+
+      <p>When portless runs your app, it sets these environment variables on the child process:</p>
+
+      <table>
+        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>PORT</code></td><td>The assigned port number (e.g. <code>4237</code>)</td></tr>
+          <tr><td><code>HOST</code></td><td>Always <code>127.0.0.1</code></td></tr>
+          <tr><td><code>PORTLESS_URL</code></td><td>Full URL (e.g. <code>https://myapp.localhost</code>)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>State directory</h2>
+
+      <p>Portless stores routes, proxy PID, TLS certificates, and logs in a state directory. The search order is:</p>
+
+      <ol>
+        <li><code>$PORTLESS_STATE_DIR</code> (if set)</li>
+        <li><code>~/.portless</code></li>
+        <li><code>/tmp/portless</code></li>
+      </ol>
+
+      <h2>Framework flag injection</h2>
+
+      <p>For frameworks that don't respect the <code>PORT</code> environment variable, portless automatically appends CLI flags:</p>
+
+      <table>
+        <thead><tr><th>Framework</th><th>Command</th><th>Injected flags</th></tr></thead>
+        <tbody>
+          <tr><td>Vite</td><td><code>vite</code></td><td><code>--port &lt;N&gt; --strictPort --host 127.0.0.1</code></td></tr>
+          <tr><td>React Router</td><td><code>react-router</code></td><td><code>--port &lt;N&gt; --strictPort --host 127.0.0.1</code></td></tr>
+          <tr><td>Astro</td><td><code>astro</code></td><td><code>--port &lt;N&gt; --host 127.0.0.1</code></td></tr>
+          <tr><td>Angular</td><td><code>ng</code></td><td><code>--port &lt;N&gt; --host 127.0.0.1</code></td></tr>
+          <tr><td>Expo</td><td><code>expo</code></td><td><code>--port &lt;N&gt; --host localhost</code></td></tr>
+          <tr><td>React Native</td><td><code>react-native</code></td><td><code>--port &lt;N&gt; --host 127.0.0.1</code></td></tr>
+        </tbody>
+      </table>
+
+      <p>Additionally, <code>__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=.localhost</code> is set in the environment for all apps to ensure Vite accepts <code>.localhost</code> hostnames.</p>
+
+      <h2>Passthrough mode</h2>
+
+      <p>To temporarily bypass portless and run your command directly:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">PORTLESS=0</span> <span class="tok-arg">npm run dev</span></span></code></pre>
+      </div>
+
+      <p>This is useful in CI environments or when debugging port issues.</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -50,6 +50,32 @@ cd portless
 go build -o portless ./cmd/portless/
 ```
 
+## Go SDK
+
+Use portless as a library in Go applications:
+
+```sh
+go get github.com/acmacalister/portless/pkg/portless
+```
+
+```go
+import "github.com/acmacalister/portless/pkg/portless"
+
+// Resolve listen address (reads PORT/HOST env vars set by portless)
+addr := portless.Addr(":8080")
+
+// Wrap your handler with portless middleware
+handler := portless.Middleware(mux)
+
+// Access proxy info in handlers
+info, ok := portless.FromContext(r.Context())
+if ok && info.BehindProxy {
+    log.Println("Public URL:", info.PublicURL)
+}
+```
+
+Zero dependencies beyond the standard library. Works with chi, gorilla/mux, and any router that accepts standard `func(http.Handler) http.Handler` middleware.
+
 ## Quick start
 
 ```sh

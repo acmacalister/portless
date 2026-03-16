@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commands - portless</title>
+  <meta name="description" content="Full CLI command reference for portless.">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="logo">portless</a>
+      </div>
+      <div class="header-right">
+        <a href="https://github.com/acmacalister/portless" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <button class="mobile-nav-toggle" onclick="toggleMobileNav()">
+    <span>Commands</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <div id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+    <nav>
+      <a href="index.html">Getting Started</a>
+      <a class="active" href="commands.html">Commands</a>
+      <a href="https.html">HTTPS</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <a href="index.html">Getting Started</a>
+        <a class="active" href="commands.html">Commands</a>
+        <a href="https.html">HTTPS</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h1>Commands</h1>
+
+      <h2>portless proxy start</h2>
+
+      <p>Start the reverse proxy as a background daemon.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --https</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --port 8080</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --foreground</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --cert cert.pem --key key.pem</span></span></code></pre>
+      </div>
+
+      <table>
+        <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>--https</code></td><td>Enable HTTPS with auto-generated local CA and certificates</td></tr>
+          <tr><td><code>--port</code>, <code>-p</code></td><td>Override the proxy listen port (default: <code>1355</code>)</td></tr>
+          <tr><td><code>--foreground</code></td><td>Run in the foreground instead of daemonizing</td></tr>
+          <tr><td><code>--cert</code></td><td>Path to a custom TLS certificate</td></tr>
+          <tr><td><code>--key</code></td><td>Path to a custom TLS private key</td></tr>
+          <tr><td><code>--no-tls</code></td><td>Explicitly disable TLS</td></tr>
+          <tr><td><code>--tld</code></td><td>Use a custom TLD instead of <code>.localhost</code> (e.g. <code>test</code>)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>portless proxy stop</h2>
+
+      <p>Stop the running proxy daemon.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy stop</span></span></code></pre>
+      </div>
+
+      <h2>portless &lt;name&gt; &lt;cmd&gt;</h2>
+
+      <p>Named mode. Register <code>&lt;name&gt;.localhost</code>, find a free port, set <code>PORT</code> and <code>HOST</code> environment variables, then run <code>&lt;cmd&gt;</code>.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">myapp next dev</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">backend go run ./cmd/server</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">api.myapp pnpm start</span></span></code></pre>
+      </div>
+
+      <table>
+        <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>--force</code></td><td>Override an existing route with the same name</td></tr>
+          <tr><td><code>--app-port</code></td><td>Use a fixed port instead of auto-assigned</td></tr>
+        </tbody>
+      </table>
+
+      <h2>portless run &lt;cmd&gt;</h2>
+
+      <p>Auto mode. Infers the project name from <code>package.json</code> (stripping scoped prefixes) or the git root directory name, then behaves like named mode. Automatically detects git worktrees and prepends the branch as a subdomain.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">run next dev</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">run --name myapp next dev</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">run --force npm start</span></span></code></pre>
+      </div>
+
+      <table>
+        <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>--name</code></td><td>Override the inferred project name</td></tr>
+          <tr><td><code>--force</code></td><td>Override an existing route</td></tr>
+          <tr><td><code>--app-port</code></td><td>Use a fixed port instead of auto-assigned</td></tr>
+        </tbody>
+      </table>
+
+      <h2>portless get &lt;name&gt;</h2>
+
+      <p>Print the full URL for a registered service. Useful in scripts or <code>.env</code> files.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">get backend</span></span>
+<span class="line"><span class="tok-comment"># https://backend.localhost</span></span></code></pre>
+      </div>
+
+      <table>
+        <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>--no-worktree</code></td><td>Skip git worktree prefix detection</td></tr>
+        </tbody>
+      </table>
+
+      <h2>portless alias</h2>
+
+      <p>Register a permanent route without running a command. Useful for databases and other long-running services.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">alias my-postgres 5432</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">alias --remove my-postgres</span></span></code></pre>
+      </div>
+
+      <table>
+        <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>--remove</code></td><td>Remove an existing alias</td></tr>
+        </tbody>
+      </table>
+
+      <h2>portless list</h2>
+
+      <p>Show all active routes.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">list</span></span></code></pre>
+      </div>
+
+      <h2>portless trust</h2>
+
+      <p>Add the portless local CA to the system trust store (macOS Keychain or Linux system certificates). Required once for browsers to trust <code>https://*.localhost</code> certificates.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">trust</span></span></code></pre>
+      </div>
+
+      <h2>portless hosts</h2>
+
+      <p>Manage <code>/etc/hosts</code> entries for portless routes.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">hosts sync</span>    <span class="tok-comment"># Add routes to /etc/hosts</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">hosts clean</span>   <span class="tok-comment"># Remove portless entries from /etc/hosts</span></span></code></pre>
+      </div>
+
+      <p>The <code>.localhost</code> TLD auto-resolves to <code>127.0.0.1</code> in most browsers, so hosts sync is only needed for custom TLDs like <code>.test</code>.</p>
+
+      <h2>Global flags</h2>
+
+      <table>
+        <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>--version</code>, <code>-v</code></td><td>Print version</td></tr>
+          <tr><td><code>--help</code>, <code>-h</code></td><td>Print help</td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+</body>
+</html>

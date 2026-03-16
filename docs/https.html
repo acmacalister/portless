@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTPS - portless</title>
+  <meta name="description" content="How portless handles HTTPS with auto-generated TLS certificates.">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="logo">portless</a>
+      </div>
+      <div class="header-right">
+        <a href="https://github.com/acmacalister/portless" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <button class="mobile-nav-toggle" onclick="toggleMobileNav()">
+    <span>HTTPS</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <div id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+    <nav>
+      <a href="index.html">Getting Started</a>
+      <a href="commands.html">Commands</a>
+      <a class="active" href="https.html">HTTPS</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <a href="index.html">Getting Started</a>
+        <a href="commands.html">Commands</a>
+        <a class="active" href="https.html">HTTPS</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h1>HTTPS</h1>
+
+      <p>Portless can serve your local apps over HTTPS with HTTP/2, using automatically generated TLS certificates.</p>
+
+      <h2>Quick setup</h2>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-comment"># Start the proxy with HTTPS</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --https</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-comment"># Trust the local CA (one-time, adds to system keychain)</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">trust</span></span></code></pre>
+      </div>
+
+      <p>After this, <code>https://myapp.localhost</code> will show a green lock in your browser.</p>
+
+      <h2>How it works</h2>
+
+      <ol>
+        <li><strong>Local CA</strong> &mdash; When HTTPS is first enabled, portless generates a root Certificate Authority (CA) stored in the portless state directory.</li>
+        <li><strong>Per-hostname certificates</strong> &mdash; When the proxy receives a TLS connection, it inspects the SNI (Server Name Indication) and generates a certificate for that hostname on demand, signed by the local CA.</li>
+        <li><strong>Trust store</strong> &mdash; The <code>portless trust</code> command adds the CA to your system trust store so browsers accept the certificates without warnings.</li>
+      </ol>
+
+      <h2>Platform support</h2>
+
+      <table>
+        <thead><tr><th>Platform</th><th>Trust method</th></tr></thead>
+        <tbody>
+          <tr><td>macOS</td><td>Adds CA to system Keychain via <code>security</code> command</td></tr>
+          <tr><td>Debian / Ubuntu</td><td><code>/usr/local/share/ca-certificates/</code></td></tr>
+          <tr><td>Arch Linux</td><td><code>/etc/ca-certificates/trust-source/anchors/</code></td></tr>
+          <tr><td>Fedora / RHEL / CentOS</td><td><code>/etc/pki/ca-trust/source/anchors/</code></td></tr>
+          <tr><td>openSUSE / SUSE</td><td><code>/etc/pki/trust/anchors/</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Custom certificates</h2>
+
+      <p>If you already have TLS certificates (e.g. from mkcert), you can use them directly:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --cert cert.pem --key key.pem</span></span></code></pre>
+      </div>
+
+      <h2>Disabling TLS</h2>
+
+      <p>To explicitly disable TLS even when the <code>PORTLESS_HTTPS</code> environment variable is set:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --no-tls</span></span></code></pre>
+      </div>
+
+      <h2>Custom TLD</h2>
+
+      <p>By default, portless uses <code>.localhost</code> which auto-resolves to <code>127.0.0.1</code> in most browsers. For a different TLD:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">sudo</span> <span class="tok-arg">portless proxy start --https --tld test</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">myapp next dev</span></span>
+<span class="line"><span class="tok-comment"># -&gt; https://myapp.test</span></span></code></pre>
+      </div>
+
+      <p>The proxy auto-syncs <code>/etc/hosts</code> for custom TLDs when started with sudo.</p>
+
+      <blockquote>
+        <p>Recommended: <code>.test</code> (IANA-reserved, no collision risk). Avoid <code>.local</code> (conflicts with mDNS/Bonjour) and <code>.dev</code> (Google-owned, forces HTTPS via HSTS).</p>
+      </blockquote>
+
+      <h2>Always-on HTTPS</h2>
+
+      <p>Set the environment variable to enable HTTPS by default without the flag:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-comment"># In your shell profile (~/.zshrc, ~/.bashrc)</span></span>
+<span class="line"><span class="tok-cmd">export</span> <span class="tok-arg">PORTLESS_HTTPS=1</span></span></code></pre>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

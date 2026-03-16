@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>portless - Replace port numbers with .localhost URLs</title>
+  <meta name="description" content="Replace port numbers with stable, named .localhost URLs for local development. Single binary, zero config.">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="logo">portless</a>
+      </div>
+      <div class="header-right">
+        <a href="https://github.com/acmacalister/portless" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <button class="mobile-nav-toggle" onclick="toggleMobileNav()">
+    <span>Getting Started</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+
+  <div id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-close" onclick="closeMobileNav()">&times;</button>
+    <nav>
+      <a class="active" href="index.html">Getting Started</a>
+      <a href="commands.html">Commands</a>
+      <a href="https.html">HTTPS</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+    </nav>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <a class="active" href="index.html">Getting Started</a>
+        <a href="commands.html">Commands</a>
+        <a href="https.html">HTTPS</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="how-it-works.html">How It Works</a>
+        <a href="go-integration.html">Go Integration</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h1>Getting Started</h1>
+
+      <p>Portless replaces port numbers with stable, named <code>.localhost</code> URLs for local development. Single binary, zero config.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line diff-remove">- "dev": "next dev"                  # http://localhost:3000</span>
+<span class="line diff-add">+ "dev": "portless myapp next dev"   # https://myapp.localhost</span></code></pre>
+      </div>
+
+      <h2>Install</h2>
+
+      <h3>Homebrew (macOS / Linux)</h3>
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">brew</span> <span class="tok-arg">install acmacalister/tap/portless</span></span></code></pre>
+      </div>
+
+      <h3>Debian / Ubuntu</h3>
+      <p>Download the <code>.deb</code> from the <a href="https://github.com/acmacalister/portless/releases">latest release</a>:</p>
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">sudo</span> <span class="tok-arg">dpkg -i portless_*.deb</span></span></code></pre>
+      </div>
+
+      <h3>Arch Linux (AUR)</h3>
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">yay</span> <span class="tok-arg">-S portless-bin</span></span></code></pre>
+      </div>
+
+      <h3>Go</h3>
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">go</span> <span class="tok-arg">install github.com/acmacalister/portless/cmd/portless@latest</span></span></code></pre>
+      </div>
+
+      <h2>Run your app</h2>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-comment"># Start the proxy (runs as a background daemon)</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-comment"># Run your app through the proxy</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">myapp npm run dev</span></span>
+<span class="line"><span class="tok-comment"># -&gt; http://myapp.localhost:1355</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-comment"># Or let portless infer the name from package.json / git</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">run npm run dev</span></span>
+<span class="line"><span class="tok-comment"># -&gt; http://my-project.localhost:1355</span></span></code></pre>
+      </div>
+
+      <p>The proxy auto-starts when you run an app. A random port (4000&ndash;4999) is assigned via the <code>PORT</code> environment variable. Most frameworks (Next.js, Express, Nuxt, etc.) respect this automatically. For frameworks that ignore <code>PORT</code> (Vite, Astro, React Router, Angular), portless auto-injects <code>--port</code> and <code>--host</code> flags.</p>
+
+      <h2>Use in package.json</h2>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-punct">{</span></span>
+<span class="line">  <span class="tok-key">"scripts"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-key">"dev"</span><span class="tok-punct">:</span> <span class="tok-str">"portless myapp next dev"</span></span>
+<span class="line">  <span class="tok-punct">}</span></span>
+<span class="line"><span class="tok-punct">}</span></span></code></pre>
+      </div>
+
+      <h2>Subdomains</h2>
+
+      <p>Organize services with subdomains:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">api.myapp pnpm start</span></span>
+<span class="line"><span class="tok-comment"># -&gt; http://api.myapp.localhost:1355</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">docs.myapp next dev</span></span>
+<span class="line"><span class="tok-comment"># -&gt; http://docs.myapp.localhost:1355</span></span></code></pre>
+      </div>
+
+      <h2>Git Worktrees</h2>
+
+      <p><code>portless run</code> automatically detects git worktrees. In a linked worktree, the branch name is prepended as a subdomain so each worktree gets its own URL without any config changes:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-comment"># Main worktree -- no prefix</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">run next dev</span>   <span class="tok-comment"># -&gt; http://myapp.localhost:1355</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-comment"># Linked worktree on branch "fix-ui"</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">run next dev</span>   <span class="tok-comment"># -&gt; http://fix-ui.myapp.localhost:1355</span></span></code></pre>
+      </div>
+
+      <p>Put <code>portless run</code> in your <code>package.json</code> once and it works everywhere &mdash; the main checkout uses the plain name, each worktree gets a unique subdomain. No collisions, no <code>--force</code>.</p>
+
+      <h2>HTTPS</h2>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-comment"># Enable HTTPS (one-time setup, auto-generates certs)</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">proxy start --https</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-comment"># Trust the local CA (adds to system keychain)</span></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">trust</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-cmd">portless</span> <span class="tok-arg">myapp next dev</span></span>
+<span class="line"><span class="tok-comment"># -&gt; https://myapp.localhost</span></span></code></pre>
+      </div>
+
+      <p>With HTTPS enabled, portless generates a local CA and per-hostname TLS certificates automatically. Browsers will show a green lock for <code>https://myapp.localhost</code>. See <a href="https.html">HTTPS</a> for details.</p>
+
+      <h2>Use with task runners</h2>
+
+      <p>Portless works with any language or framework &mdash; not just JavaScript. Use it in your Makefile, Taskfile, or Justfile:</p>
+
+      <h3>Makefile</h3>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-key">.PHONY</span><span class="tok-punct">:</span> dev</span>
+<span class="line"><span class="tok-key">dev</span><span class="tok-punct">:</span></span>
+<span class="line">	<span class="tok-cmd">portless</span> <span class="tok-arg">myapp go run ./cmd/server</span></span></code></pre>
+      </div>
+
+      <h3>Taskfile (task)</h3>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-key">version</span><span class="tok-punct">:</span> <span class="tok-str">'3'</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-key">tasks</span><span class="tok-punct">:</span></span>
+<span class="line">  <span class="tok-key">dev</span><span class="tok-punct">:</span></span>
+<span class="line">    <span class="tok-key">cmds</span><span class="tok-punct">:</span></span>
+<span class="line">      <span class="tok-punct">-</span> <span class="tok-str">portless myapp go run ./cmd/server</span></span></code></pre>
+      </div>
+
+      <h3>Justfile (just)</h3>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-key">dev</span><span class="tok-punct">:</span></span>
+<span class="line">    <span class="tok-cmd">portless</span> <span class="tok-arg">myapp go run ./cmd/server</span></span></code></pre>
+      </div>
+
+      <p>Your Go server just needs to read <code>PORT</code> and <code>HOST</code> from the environment:</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-arg">port</span> <span class="tok-punct">:=</span> <span class="tok-arg">os.Getenv</span><span class="tok-punct">(</span><span class="tok-str">"PORT"</span><span class="tok-punct">)</span></span>
+<span class="line"><span class="tok-cmd">if</span> <span class="tok-arg">port</span> <span class="tok-punct">==</span> <span class="tok-str">""</span> <span class="tok-punct">{</span></span>
+<span class="line">    <span class="tok-arg">port</span> <span class="tok-punct">=</span> <span class="tok-str">"8080"</span></span>
+<span class="line"><span class="tok-punct">}</span></span>
+<span class="line"><span class="tok-arg">http.ListenAndServe</span><span class="tok-punct">(</span><span class="tok-str">":"</span><span class="tok-punct">+</span><span class="tok-arg">port</span><span class="tok-punct">,</span> <span class="tok-arg">handler</span><span class="tok-punct">)</span></span></code></pre>
+      </div>
+
+      <p>For deeper integration with Go web frameworks, see <a href="go-integration.html">Go Integration</a>.</p>
+
+      <h2>How it works</h2>
+
+      <p>Portless runs a reverse proxy on port 1355. Each app registers a route mapping its hostname to an assigned port. Requests to <code>http://&lt;name&gt;.localhost:1355</code> are proxied to the app.</p>
+
+      <div class="code-block">
+        <pre><code><span class="line"><span class="tok-cmd">Browser</span> <span class="tok-punct">(</span>myapp.localhost:<span class="tok-num">1355</span><span class="tok-punct">)</span> <span class="tok-op">-&gt;</span> <span class="tok-cmd">proxy</span> <span class="tok-punct">(</span>port <span class="tok-num">1355</span><span class="tok-punct">)</span> <span class="tok-op">-&gt;</span> <span class="tok-cmd">App</span> <span class="tok-punct">(</span>random port<span class="tok-punct">)</span></span></code></pre>
+      </div>
+
+      <h2>Requirements</h2>
+
+      <ul>
+        <li>macOS or Linux (amd64, arm64)</li>
+        <li>No runtime dependencies &mdash; single static binary</li>
+      </ul>
+    </main>
+  </div>
+</body>
+</html>
